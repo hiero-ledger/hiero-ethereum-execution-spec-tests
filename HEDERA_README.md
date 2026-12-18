@@ -42,9 +42,11 @@ tinybars). The goal of this fork is to:
       `# Run On Hedera:` (see [Changelog](#changelog)).
     - **Does not pass**: either skipped through the [Skip List](docs/hedera/hedera_skips.toml)
       with a reason, or listed in [Require Fix On Hedera](#require-fix-on-hedera).
-- The skip list is loaded by the `hedera_skips` pytest plugin. Each entry skips
-  every test whose node id starts with the given `prefix`, and states the reason
-  and the [skip group](#skipped-tests).
+- The skip list is loaded by the `hedera_skips` pytest plugin. Each `[[skip]]`
+  entry skips every test whose node id starts with the given `prefix`, and
+  states the reason and the [skip group](#skipped-tests). An `[[enable]]` entry
+  runs the tests whose node id starts with its `prefix` even when a `[[skip]]`
+  entry matches them, e.g. tests fixed on Hedera inside a skipped file.
 - Per-fork run commands and results live in `docs/hedera/hedera_<fork>.md` (see
   [Fork Groups Runs](#fork-groups-runs)). Each file has the exact command to run
   that fork, an optional geth reference run, and the results per test folder.
@@ -99,7 +101,7 @@ Hedera <> Ethereum equivalence.
     6. `Run On Hedera: Useful for viewing and debugging JSON-RPC Relay errors` - Debug purpose
     7. `Run On Hedera: the Hedera network's block gas limit is fixed at 150_000_000` - static change for gas limit test
 - `# TODO Fix On Hedera:` comments added where fixes are required on Hedera for the core spec test framework to work or
-  tests are skipped because of idenfied/triage issue
+  tests are skipped because of identified/triage issue
 - `# Fixed In Test:` comments added where a genuine test bug (not a Hedera behavior difference) was found and fixed
   while running against Hedera
 
