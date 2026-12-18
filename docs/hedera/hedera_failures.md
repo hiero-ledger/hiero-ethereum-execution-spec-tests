@@ -10,24 +10,24 @@
 | 4  | (Relay) Head block's reported `gasLimit` doesn't match the configured environment gas limit                                                       |                          | Expected Behaviour           | [hiero-ledger/hiero-consensus-node#21633](https://github.com/hiero-ledger/hiero-consensus-node/issues/21633) (related)            | Configuring local Hedera `MAX_TRANSACTION_GAS_LIMIT=150M`                                                                                                                                                                                                                                                                                                                                                                                        |
 | 5  | (CN) Large jumbo `EthereumTransaction` payloads are silently truncated on ingest, failing with `INVALID_TRANSACTION` / `BufferUnderflowException` |                          | Fixed                        | [hiero-ledger/hiero-consensus-node#27581](https://github.com/hiero-ledger/hiero-consensus-node/issues/27581)                      | Patched in framework with comment: `# TODO Fix On Hedera: Details: docs/hedera/hedera_failures.md -> Details -> 5`                                                                                                                                                                                                                                                                                                                               |
 | 6  | (CN) `BALANCE`, `SELFBALANCE` and `CALLVALUE` opcodes return values in tinybar instead of wei                                                     | KNOWN_INCOMPATIBILITY    | Skip Temporary               | [hiero-ledger/hiero-consensus-node#27582](https://github.com/hiero-ledger/hiero-consensus-node/issues/27582)                      |
-| 7  | (CN?) SELFDESTRUCT does not apply when triggered via internal CALL/CALLCODE/DELEGATECALL or during init code                                      | UNKNOWN_INCOMPATIBILITY  | Skip Temporary               | —                                                                                                                                 | Was skipped with Pectra EIP-7707. 3 tests of group E fixed on Hedera, not merged yet                                                                                                                                                                                                                                                                                                                                                             |
-| 8  | (CN?) CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure                                                                | UNKNOWN_INCOMPATIBILITY  | Skip Temporary               | [hiero-ledger/hiero-consensus-node#28369](https://github.com/hiero-ledger/hiero-consensus-node/issues/28369)                      | 12 tests fixed on Hedera, not merged yet                                                                                                                                                                                                                                                                                                                                                                                                         |
-| 9  | (Not supported on Hedera? Skip?) SELFDESTRUCT beneficiary must be an existing account on Hedera                                                   | UNKNOWN_INCOMPATIBILITY  | Skip Temporary               | —                                                                                                                                 |
+| 7  | (CN?) SELFDESTRUCT does not apply when triggered via internal CALL/CALLCODE/DELEGATECALL or during init code                                      | UNKNOWN_INCOMPATIBILITY  | Skip Temporary               | —                                                                                                                                 | Was skipped with Pectra EIP-7702. 3 tests of group E fixed on Hedera and enabled                                                                                                                                                                                                                                                                                                                                                                 |
+| 8  | (CN?) CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure                                                                | UNKNOWN_INCOMPATIBILITY  | Skip Temporary               | [hiero-ledger/hiero-consensus-node#28369](https://github.com/hiero-ledger/hiero-consensus-node/issues/28369)                      | 12 tests fixed on Hedera and enabled                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 9  | (Not supported on Hedera? Skip?) SELFDESTRUCT beneficiary must be an existing account on Hedera                                                   | UNKNOWN_INCOMPATIBILITY  | Fixed                        | —                                                                                                                                 | 2 tests fixed on Hedera and enabled                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 10 | (CN?) Warm-access gas cost not honored — repeat accesses (EIP-2929) and coinbase pre-warming (EIP-3651)                                           |                          | Fixed                        | [hiero-ledger/hiero-consensus-node#21335](https://github.com/hiero-ledger/hiero-consensus-node/issues/21335) (COINBASE part only) |
-| 11 | (CN?) BLOCKHASH returns 0 for genesis/recent blocks                                                                                               |   | Skip Temporary               | https://github.com/hiero-ledger/hiero-mirror-node/issues/14610                                                                                                                             | To be fixed from Mirror Node side.
+| 11 | `test_genesis_hash_available` needs a fresh chain, which `execute remote` mode can't provide                                                      | FRAMEWORK_BUG            | Skip                         | —                                                                                                                                 | Not a Hedera bug: BLOCKHASH(0)/(1) depend on the live chain's height. Geth gives the same results. hiero-mirror-node#14610 is not the cause                                                                                                                                                                                                                                                                                                      |
 | 12 | (CN?) CALL with a nonzero value to a precompile address fails                                                                                     | ACCEPTED_INCOMPATIBILITY | Deselect Due incompatibility | https://github.com/hiero-ledger/hiero-consensus-node/issues/21332                                                                 | Seems like 'Expected Behaviour' but Hedera docs should be updated                                                                                                                                                                                                                                                                                                                                                                                |
 | 13 | (CN) Gas-accounting precision mismatches in precompile/CALL cost measurement                                                                     | ACCEPTED_INCOMPATIBILITY  | Skip               |            | Special behaviour for system accounts https://github.com/hiero-ledger/hiero-consensus-node/blob/fc0bf0f9a79bfd0fd160e48d4a951cd8a0b1bd5b/hedera-node/docs/system-accounts-operations.md
 | 14 | Miscellaneous singleton failures                                                                                                                  |                          | Fixed                        | —                                                                                                                                 | test_scenarios` (`program_COINBASE`/`program_NUMBER`/`program_GASLIMIT`, `scenario_STATICCALL_STATICCALL`) - skipped only make sense on fill mode
 | 15 | `test_tx_gas_limit`: the block gas limit can't be lowered in `execute remote` mode                                                                |                          | Expected Behaviour           | —                                                                                                                                 |
 | 16 | (CN) Hedera charges the network gas price, not the offered `gasPrice` (looked like OOG under-charge)                                              |                          | Fixed                        | —                                                                                                                                 |
-| 17 | (Relay?) RPC rejects transaction — invalid yParity (-32000)                                                                                       | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7707                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| 18 | (Relay?) Zero-value r/s in authorization tuple serialized as empty '0x'                                                                           | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7707                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 17 | (Relay?) RPC rejects transaction — invalid yParity (-32000)                                                                                       | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7702                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 18 | (Relay?) Zero-value r/s in authorization tuple serialized as empty '0x'                                                                           | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7702                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 19 | (CN?) Call to EIP-7702-delegated EOA rejected as INVALID_CONTRACT_ID                                                                              | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7707                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| 20 | (Relay caching?) EIP-7702 authorization tuple does not bump authority nonce                                                                       | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7707                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| 21 | (CN?) EIP-7702 authorization tuple does not write delegation designation code                                                                     | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7707                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| 22 | (CN?) Delegated EOA used as transaction sender is not found as an existing account                                                                | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7707                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 20 | (Relay caching?) EIP-7702 authorization tuple does not bump authority nonce                                                                       | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7702                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 21 | (CN?) EIP-7702 authorization tuple does not write delegation designation code                                                                     | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7702                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 22 | (CN?) Delegated EOA used as transaction sender is not found as an existing account                                                                | KNOWN_INCOMPATIBILITY    | Skip Temporary               | —                                                                                                                                 | Pectra EIP-7702                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 23 | (Relay/Mirror node) Account-state queries for a deleted (self-destructed) contract fail with `-32020` mirror node 500                             | UNKNOWN_INCOMPATIBILITY  | Skip Temporary               | —                                                                                                                                 |
-| 24 | (CN) Contract creation with empty initcode is rejected as `INVALID_ETHEREUM_TRANSACTION`                                                          | KNOWN_INCOMPATIBILITY    | Skip Temporary               | [hiero-ledger/hiero-consensus-node#28534](https://github.com/hiero-ledger/hiero-consensus-node/pull/28534) (PR)                   | 3 tests fixed on Hedera, not merged yet                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 24 | (CN) Contract creation with empty initcode is rejected as `INVALID_ETHEREUM_TRANSACTION`                                                          | KNOWN_INCOMPATIBILITY    | Fixed                        | [hiero-ledger/hiero-consensus-node#28534](https://github.com/hiero-ledger/hiero-consensus-node/pull/28534) (PR)                   | 3 tests fixed on Hedera and enabled                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ## Details
 
@@ -317,13 +317,14 @@ Sub-groups (same cause, different tests):
   symptom, causing the #7 one), and in transaction 2 the CREATE2 to the same address collides, leaving the balance at
     10.
 
-**Fixed On Hedera (not merged yet):** 3 tests of group E pass on the same build as the fix described in
+**Fixed On Hedera:** 3 tests of group E pass on the same build as the fix described in
 [#8](#8-cn-callcallcodedelegatecall-into-a-selfdestruct-only-contract-reports-failure):
 `test_recreate_self_destructed_contract_different_txs[...initial_balance_0-selfdestruct_to_self-create_opcode_CREATE2]`,
 `test_recreate_in_later_block[...zero_balance]` and `test_selfdestruct_to_self_keeps_existing_balance[...zero_balance]`.
 In each, a contract created in the same transaction names itself as beneficiary and holds no hbar. Hedera halted with
 `SELF_DESTRUCT_TO_SELF`; now the contract is deleted. The variants where the contract holds hbar still halt, because
-hbar cannot be burned.
+hbar cannot be burned. These 3 tests run again through `[[enable]]` entries in `hedera_skips.toml`; the rest of their
+test files stay skipped.
 
 **Total:** 565 (Hedera-only; not yet checked against Geth): A = 9, B = 437 unique test IDs across 7 test functions
 (`test_selfdestruct_to_precompile` (187), `test_selfdestruct_to_precompile_state_access_boundary` (170),
@@ -520,11 +521,12 @@ The other tests in this group were grouped by error text only and are **not indi
 result. If the call itself fails on Hedera, the SELFDESTRUCT inside it is rolled back, which would also explain #7 —
 this link is a hypothesis to check.
 
-**Fixed On Hedera (not merged yet):** the 12 `test_selfdestruct_pre_existing` tests below pass with the fix for
+**Fixed On Hedera:** the 12 `test_selfdestruct_pre_existing` tests below pass with the fix for
 [hiero-ledger/hiero-consensus-node#28369](https://github.com/hiero-ledger/hiero-consensus-node/issues/28369). In these
 tests a contract that exists before the transaction names itself as the `SELFDESTRUCT` beneficiary. Per EIP-6780 it is
 not deleted and nothing changes, but Hedera halted the operation with `SELF_DESTRUCT_TO_SELF`, which failed the `CALL`
-(`want 0x1, got 0x0`). With the fix the operation succeeds. Verified on 2026-11-20 on a local build.
+(`want 0x1, got 0x0`). With the fix the operation succeeds. Verified on 2026-11-20 on a local build. These 12 tests
+run again through `[[enable]]` entries in `hedera_skips.toml`; the rest of `test_selfdestruct.py` stays skipped.
 
 **Total:** 79 (Hedera-only; not yet checked against Geth): A = 3, B = 76 (Cancun run).
 
@@ -634,13 +636,17 @@ an account on Hedera. This reproduces identically regardless of `auth_signer`'s 
 trigger. This is a different mechanism from [#19](#19-call-to-eip-7702-delegated-eoa-rejected-as-invalid_contract_id)
 (which is about calling directly into an already-delegated EOA, not about a SELFDESTRUCT beneficiary).
 
+**Fixed On Hedera:** both tests below run again through `[[enable]]` entries in `hedera_skips.toml`; the rest of
+`tests/prague/eip7702_set_code_tx/` stays skipped. The second test's ID is now `balance_1` (it was
+`balance_10000000000` when this failure was recorded).
+
 **Total:** 2 (Hedera-only; not yet checked against Geth)
 
 **Hedera-only — 2 tests**
 
 ```
 tests/prague/eip7702_set_code_tx/test_set_code_txs.py::test_set_code_to_self_destruct[fork_Prague-state_test-balance_0-external_sendall_recipient_True]
-tests/prague/eip7702_set_code_tx/test_set_code_txs.py::test_set_code_to_self_destruct[fork_Prague-state_test-balance_10000000000-external_sendall_recipient_True]
+tests/prague/eip7702_set_code_tx/test_set_code_txs.py::test_set_code_to_self_destruct[fork_Prague-state_test-balance_1-external_sendall_recipient_True]
 ```
 
 ---
@@ -704,19 +710,46 @@ tests/shanghai/eip3651_warm_coinbase/test_warm_coinbase.py::test_warm_coinbase_c
 
 ---
 
-### 11. (MN) BLOCKHASH returns 0 for genesis/recent blocks
+### 11. `test_genesis_hash_available` needs a fresh chain, which `execute remote` mode can't provide
 
-**Pattern:** `Storage.KeyValueMismatchError: ... want 0x0, got 0x1` — storing `ISZERO(BLOCKHASH(n))`, expecting `0`
-(hash present) but getting `1` (hash absent/zero).
+**Pattern:** `Storage.KeyValueMismatchError: ... want 0x0, got 0x1` (the recorded failure), or
+`want 0x1, got 0x0` when the test runs early on a new network. The contract stores `ISZERO(BLOCKHASH(0))` in slot 0 and
+`ISZERO(BLOCKHASH(1))` in slot 1, so `0` means a hash was returned and `1` means `BLOCKHASH` returned 0.
 
-**Root cause:** `test_genesis_hash_available` expects `BLOCKHASH(0)` (genesis) and `BLOCKHASH(1)` to return a real,
-nonzero hash when queried from a later block. On Hedera both return `0`, across all four setup variants (no blocks, one
-empty block, one block with a tx, 256 empty blocks) — suggesting Hedera doesn't populate `BLOCKHASH` for genesis or
-otherwise returns `0` where a real hash is expected.
+**Root cause:** Not a Hedera bug, a limitation of `execute remote` mode. `BLOCKHASH(n)` returns a hash only for the
+last 256 blocks (`NUMBER-256 <= n <= NUMBER-1`) and 0 otherwise. The test's expected values assume a chain of its own:
+block 0 is its genesis and its setup blocks are blocks 1, 2, and so on. On a live network, blocks 0 and 1 are the first
+blocks of a chain that is already running, so the result depends on the network's height when the test runs:
 
-**Total:** 4 (Hedera-only; not yet checked against Geth)
+- **Before block 257**, blocks 0 and 1 are in range and both return a hash. `one_empty_block` and `one_block_with_tx`
+  pass. `no_blocks` fails because it expects block 1 to be the current block, with no hash. `256_empty_blocks` fails
+  because it expects 256 new blocks first, but `execute remote` sends nothing for an empty test block, so the chain
+  does not advance.
+- **From block 257 on**, blocks 0 and 1 are out of range and both return 0, so all 4 tests fail. This is the recorded
+  failure: the original run reached these tests after the network had passed block 256.
 
-**Hedera-only — 4 tests**
+**Verified on 2026-12-14:** Hedera and Geth give the same results at the same chain heights.
+
+| Test                | Hedera, blocks 64–82     | Geth, blocks 1–16        | Hedera, blocks 269–287   | Geth, blocks 268–282     |
+|---------------------|--------------------------|--------------------------|--------------------------|--------------------------|
+| `no_blocks`         | fail: slot 1, got `0x0`  | fail: slot 1, got `0x0`  | fail: slot 0, got `0x1`  | fail: slot 0, got `0x1`  |
+| `one_empty_block`   | pass                     | pass                     | fail: slot 0, got `0x1`  | fail: slot 0, got `0x1`  |
+| `one_block_with_tx` | pass                     | pass                     | fail: slot 0, got `0x1`  | fail: slot 0, got `0x1`  |
+| `256_empty_blocks`  | fail: slot 0, got `0x0`  | fail: slot 0, got `0x0`  | fail: slot 1, got `0x1`  | fail: slot 1, got `0x1`  |
+
+Hedera: a local Solo network (`test.sh solo start --profile spec`) with mirror node `0.168.0` and relay `0.83.1`; relay
+`0.82.0-rc1` gave the same results. Geth: `client-go:v1.17.5` with `--dev --dev.period 1`, so it keeps producing blocks.
+
+[hiero-ledger/hiero-mirror-node#14610](https://github.com/hiero-ledger/hiero-mirror-node/issues/14610) was tracked for
+this item. It is a real mirror node bug, fixed in `0.167.0`: `eth_call` returned 0 for the block exactly 256 back.
+It only changes the result for that one block, so it is not the cause of these failures.
+
+**Skipped:** `tests/frontier/opcodes/test_blockhash.py` stays in `hedera_skips.toml` as `FRAMEWORK_BUG`, a test that
+can only run in `fill` mode, like `test_create_nonce_overflow`.
+
+**Total:** 4 (same results on Geth)
+
+**Hedera and Geth — 4 tests**
 
 ```
 tests/frontier/opcodes/test_blockhash.py::test_genesis_hash_available[fork_Prague-blockchain_test-no_blocks]
@@ -1373,11 +1406,11 @@ and creates a contract with empty code. The same test class passes with a 1-byte
 legacy transaction with `gas_limit=150_000_000`. It is rejected the same way and passes with the same fix, so it hits
 the same check.
 
-**Fixed On Hedera (not merged yet):**
+**Fixed On Hedera:**
 [hiero-ledger/hiero-consensus-node#28534](https://github.com/hiero-ledger/hiero-consensus-node/pull/28534) removes
 that check. An Ethereum contract creation with empty initcode now creates a contract with empty bytecode, as on
 Ethereum. All 3 tests below pass on a local Solo network built from the PR branch (`fix/empty-initcode-eth-create`).
-They stay in `hedera_skips.toml` until the PR is merged.
+Their entries are removed from `hedera_skips.toml`, so they run again.
 
 **Reproducer:**
   !Last test not included

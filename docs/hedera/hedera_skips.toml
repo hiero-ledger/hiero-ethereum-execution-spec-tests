@@ -1,5 +1,8 @@
 # Tests skipped when running against Hedera (`execute remote`).
-# Each entry skips every test whose node id starts with `prefix`.
+# Each `[[skip]]` entry skips every test whose node id starts with `prefix`.
+# Each `[[enable]]` entry runs every test whose node id starts with `prefix`,
+# even if a `[[skip]]` entry matches it. Use it for tests fixed on Hedera
+# that sit under a broader skip. Its `reason` is for readers only.
 # Loaded by the `hedera_skips` pytest plugin.
 
 # ---- Frontier ----
@@ -46,7 +49,7 @@ reason = "Hedera UNKNOWN_INCOMPATIBILITY: Details: docs/hedera/hedera_failures.m
 
 [[skip]]
 prefix = "tests/frontier/opcodes/test_blockhash.py"
-reason = "Hedera UNKNOWN_INCOMPATIBILITY: Details: docs/hedera/hedera_failures.md -> Details -> 11. BLOCKHASH returns 0 for genesis/recent blocks"
+reason = "Hedera FRAMEWORK_BUG: This test can only be run in a 'fill' mode. It expects BLOCKHASH(0) and BLOCKHASH(1) from a fresh chain, but on a live network they depend on the chain's height, and empty test blocks are not produced in execute mode. Geth gives the same results. Details: docs/hedera/hedera_failures.md -> Details -> 11. `test_genesis_hash_available` needs a fresh chain"
 
 # ---- Gas-accounting precision mismatches in precompile/CALL cost measurement ----
 
@@ -66,10 +69,6 @@ reason = "Hedera UNKNOWN_INCOMPATIBILITY: Details: docs/hedera/hedera_failures.m
 
 [[skip]]
 prefix = "tests/frontier/opcodes/test_all_opcodes.py::test_all_opcodes[fork_Prague-state_test]"
-reason = "Hedera UNKNOWN_INCOMPATIBILITY: Details: docs/hedera/hedera_failures.md -> Details -> 14. Miscellaneous singleton failures — not yet root-caused"
-
-[[skip]]
-prefix = "tests/frontier/examples/test_block_intermediate_state.py::test_block_intermediate_state[fork_Prague-blockchain_test]"
 reason = "Hedera UNKNOWN_INCOMPATIBILITY: Details: docs/hedera/hedera_failures.md -> Details -> 14. Miscellaneous singleton failures — not yet root-caused"
 
 [[skip]]
@@ -144,10 +143,6 @@ reason = "Hedera ACCEPTED_INCOMPATIBILITY: `SELFDESTRUCT` in the same transactio
 prefix = "tests/shanghai/eip4895_withdrawals/"
 reason = "Hedera ACCEPTED_INCOMPATIBILITY: Hedera does not support EIP-4895; these tests can be safely skipped."
 
-[[skip]]
-prefix = "tests/shanghai/eip3860_initcode/test_initcode.py::TestContractCreationGasUsage::test_gas_usage[fork_Prague-state_test-initcode_name_empty-gas_test_case_exact"
-reason = "Hedera KNOWN_INCOMPATIBILITY: Details: docs/hedera/hedera_failures.md -> Details -> 24. Contract creation with empty initcode is rejected as `INVALID_ETHEREUM_TRANSACTION`"
-
 # ---- Cancun ----
 
 [[skip]]
@@ -197,6 +192,66 @@ reason = "Hedera UNKNOWN_INCOMPATIBILITY: Details: docs/hedera/hedera_failures.m
 [[skip]]
 prefix = "tests/cancun/eip6780_selfdestruct/test_reentrancy_selfdestruct_revert.py"
 reason = "Hedera UNKNOWN_INCOMPATIBILITY: Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_recreate_self_destructed_contract_different_txs[fork_Prague-blockchain_test-call_times_1-recreate_times_1-selfdestruct_contract_initial_balance_0-selfdestruct_to_self-create_opcode_CREATE2]"
+reason = "Fixed on Hedera: Details: docs/hedera/hedera_failures.md -> Details -> 7. SELFDESTRUCT does not apply"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct_finalization.py::test_recreate_in_later_block[fork_Prague-blockchain_test-zero_balance]"
+reason = "Fixed on Hedera: Details: docs/hedera/hedera_failures.md -> Details -> 7. SELFDESTRUCT does not apply"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct_finalization.py::test_selfdestruct_to_self_keeps_existing_balance[fork_Prague-state_test-zero_balance]"
+reason = "Fixed on Hedera: Details: docs/hedera/hedera_failures.md -> Details -> 7. SELFDESTRUCT does not apply"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_0-single_call_self]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_0-multiple_calls_single_self_recipient]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_0-multiple_calls_multiple_sendall_recipients_including_self]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_0-multiple_calls_multiple_sendall_recipients_including_self_last]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_0-multiple_calls_multiple_repeating_sendall_recipients_including_self]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_0-multiple_calls_multiple_repeating_sendall_recipients_including_self_last]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_100000-single_call_self]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_100000-multiple_calls_single_self_recipient]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_100000-multiple_calls_multiple_sendall_recipients_including_self]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_100000-multiple_calls_multiple_sendall_recipients_including_self_last]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_100000-multiple_calls_multiple_repeating_sendall_recipients_including_self]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
+
+[[enable]]
+prefix = "tests/cancun/eip6780_selfdestruct/test_selfdestruct.py::test_selfdestruct_pre_existing[fork_Prague-state_test-selfdestruct_contract_initial_balance_100000-multiple_calls_multiple_repeating_sendall_recipients_including_self_last]"
+reason = "Fixed on Hedera (hiero-ledger/hiero-consensus-node#28369): Details: docs/hedera/hedera_failures.md -> Details -> 8. CALL/CALLCODE/DELEGATECALL into a SELFDESTRUCT-only contract reports failure"
 
 [[skip]]
 prefix = "tests/cancun/create/test_create_oog_from_eoa_refunds.py::test_create_oog_from_eoa_refunds"
@@ -260,6 +315,14 @@ reason = "Hedera ACCEPTED_INCOMPATIBILITY: type 3 is not supported"
 [[skip]]
 prefix = "tests/prague/eip7702_set_code_tx/"
 reason = "Hedera KNOWN_INCOMPATIBILITY: Pectra phase 2"
+
+[[enable]]
+prefix = "tests/prague/eip7702_set_code_tx/test_set_code_txs.py::test_set_code_to_self_destruct[fork_Prague-state_test-balance_0-external_sendall_recipient_True]"
+reason = "Fixed on Hedera: Details: docs/hedera/hedera_failures.md -> Details -> 9. SELFDESTRUCT beneficiary must be an existing account on Hedera"
+
+[[enable]]
+prefix = "tests/prague/eip7702_set_code_tx/test_set_code_txs.py::test_set_code_to_self_destruct[fork_Prague-state_test-balance_1-external_sendall_recipient_True]"
+reason = "Fixed on Hedera: Details: docs/hedera/hedera_failures.md -> Details -> 9. SELFDESTRUCT beneficiary must be an existing account on Hedera"
 
 # ---- Amsterdam ----
 
